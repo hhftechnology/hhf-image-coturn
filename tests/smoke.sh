@@ -33,6 +33,13 @@ volume=$(docker volume create "$name-config")
 # A private fixture volume, not a production secret or publicly deployed config.
 helper=$(docker run -d --network none --user 0 --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh -v "$volume:/fixture" "$image" -c 'sleep 120')
 docker cp tests/private-smoke.conf "$helper:/fixture/hhf.conf"
+docker exec "$helper" /bin/sh -ec 'printf "\n  no-auth\n" >>/fixture/hhf.conf'
+if safe_run --network none -v "$volume:/etc/coturn:ro" "$image" >/dev/null 2>&1; then
+    echo 'anonymous config unexpectedly accepted' >&2; exit 1
+else
+    test "$?" -eq 64
+fi
+docker cp tests/private-smoke.conf "$helper:/fixture/hhf.conf"
 peer=$(docker run -d --network "$network" --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /usr/bin/turnutils_peer "$image" -p 3480)
 server=$(docker run -d --network "$network" --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,noexec,mode=1777 -v "$volume:/etc/coturn:ro" "$image")
 peer_ip=$(docker inspect "$peer" --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')
