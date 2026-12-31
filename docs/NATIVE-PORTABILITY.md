@@ -1,0 +1,7 @@
+# Native portability regression
+
+Initial source-only main 83ef0d1b3a2b81d81afaf76a27c0e8cf7bb0becf, [native run 52963324713](https://github.com/hhftechnology/hhf-image-coturn/actions/runs/52963324713), built on both AMD64 and ARM64 but failed the synthetic fixture setup before relay checks or security scans: cap-drop helper could not write the docker cp-created /fixture/hhf.conf. Earlier local Kiri result is not hosted acceptance.
+
+Create the fixture using stdin inside the existing cap-drop helper (no host ownership import), explicitly 0644 and UID 0 for the synthetic fixture only. Keep service UID 65534:GID 65533, read-only root, no-new-privileges, cap-drop ALL, private isolated bridge and existing real STUN/TURN negative checks. Revised workflow accepts only manually dispatched exact owner repo main or fix/native-portability, binds exact checkout SHA, denies forks/arbitrary refs and uses read-only permissions/pinned actions/scanners. No secret or package permission.
+
+Revised local native AMD64 build config sha256:88a62e9bd66425c2344ae2815e8fd9321386d98d713f8b361516b5351c84b523: real UDP STUN, authenticated private TURN echo 5/5, zero lost packets reported (one send drop reported separately), wrong credentials rejected; seven guard tests pass. Hosted revised dual-native smoke/strict scanner pending. No actual production relay, TLS/DTLS/IPv6/TCP relay, complete redistribution or release clearance.
